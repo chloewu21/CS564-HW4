@@ -1,0 +1,57 @@
+% Operator tree of the query
+%
+%     SELECT name
+%     FROM Students JOIN Roster ON Students.student_id = Roster.student_id
+%     WHERE class_name = 'Database Systems'
+%
+% on the tables Students(name, class_year, student_id) and
+% Roster(class_id, class_name, student_id), as it is executed by the engine:
+% the condition on class_name is the filter of the scan of Roster, the
+% equality between the two tables is the key of the hash join, and the
+% projection keeps the name column.
+%
+% To turn this file into an image:
+%
+%     tectonic join_query_tree.tex        (or: pdflatex join_query_tree.tex)
+%     pdftoppm -png -r 300 -singlefile join_query_tree.pdf join_query_tree
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usetikzlibrary{arrows.meta,backgrounds}
+
+\begin{document}
+\begin{tikzpicture}[
+    % One box per operator.
+    operator/.style={
+      draw, thick, rounded corners=3pt, align=center, font=\sffamily,
+      inner sep=8pt, minimum width=5.6cm,
+    },
+    % Batches flow from a child up to its parent.
+    flow/.style={-{Stealth[length=7pt]}, thick},
+    % A white background, so that the image is readable in a dark theme.
+    show background rectangle,
+    background rectangle/.style={fill=white},
+    inner frame sep=8pt,
+  ]
+  \node[operator] (projection) at (0, 5.6) {%
+    \textbf{Projection}\\
+    columns: \texttt{name}};
+
+  \node[operator] (join) at (0, 3.1) {%
+    \textbf{Hash Join}\\
+    key: \texttt{Students.student\_id = Roster.student\_id}};
+
+  % The two scans have the same width, and their top edges line up.
+  \node[operator, minimum width=7.4cm, anchor=north] (students) at (-4.3, 1) {%
+    \textbf{Sequential Scan}\\
+    table: \texttt{Students}};
+
+  \node[operator, minimum width=7.4cm, anchor=north] (roster) at (4.3, 1) {%
+    \textbf{Sequential Scan}\\
+    table: \texttt{Roster}\\
+    filter: \texttt{class\_name = \textquotesingle Database Systems\textquotesingle}};
+
+  \draw[flow] (join) -- (projection);
+  \draw[flow] (students.north) -- ([xshift=-2.4cm]join.south);
+  \draw[flow] (roster.north) -- ([xshift=2.4cm]join.south);
+\end{tikzpicture}
+\end{document}

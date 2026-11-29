@@ -1,0 +1,42 @@
+% Operator tree of the query
+%
+%     SELECT name FROM Students WHERE class_year > 2
+%
+% as it is executed by the engine: a projection on top of a sequential scan
+% that has the WHERE clause as its filter.
+%
+% To turn this file into an image:
+%
+%     pdflatex query_tree.tex                          (writes query_tree.pdf)
+%     pdftoppm -png -r 300 -singlefile query_tree.pdf query_tree
+%                                                      (writes query_tree.png)
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usetikzlibrary{positioning,arrows.meta,backgrounds}
+
+\begin{document}
+\begin{tikzpicture}[
+    % One box per operator.
+    operator/.style={
+      draw, thick, rounded corners=3pt, align=center, font=\sffamily,
+      inner sep=8pt, minimum width=5.6cm,
+    },
+    % Batches flow from a child up to its parent.
+    flow/.style={-{Stealth[length=7pt]}, thick},
+    % A white background, so that the image is readable in a dark theme.
+    show background rectangle,
+    background rectangle/.style={fill=white},
+    inner frame sep=8pt,
+  ]
+  \node[operator] (scan) {%
+    \textbf{Sequential Scan}\\
+    table: \texttt{Students}\\
+    filter: \texttt{class\_year > 2}};
+
+  \node[operator, above=1.5cm of scan] (projection) {%
+    \textbf{Projection}\\
+    columns: \texttt{name}};
+
+  \draw[flow] (scan) -- (projection);
+\end{tikzpicture}
+\end{document}
