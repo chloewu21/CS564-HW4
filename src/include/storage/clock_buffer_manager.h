@@ -1,6 +1,7 @@
 #pragma once
 
 #include "buffer_manager.h"
+#include <vector>
 
 namespace minirel {
 
@@ -26,6 +27,12 @@ class ClockBufferManager : public BufferManager {
   [[nodiscard]] Status flush_file(const File* file) override;
   [[nodiscard]] Status dispose_page(File* file, int page_no) override;
   void print_self() const override;
+
+  private:
+    PageTable page_table_; // maps page keys to frame IDs
+    std::vector<int> ref_bits_; // reference bits for each frame in the buffer pool
+    FrameId clock_hand_ = 0; // index of next frame to check
+    Status acquire_frame(FrameId& frame_id); // find and acquire frame
 };
 
 }  // namespace minirel
