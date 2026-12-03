@@ -121,6 +121,8 @@ class SeqScanExecutor : public Executor {
  private:
   // The physical plan node of the scan.
   std::shared_ptr<const PhysicalSeqScan> plan_;
+  std::size_t next_row_ = 0;
+  std::vector<int> col_page_numbers_;
 };
 
 }  // namespace minirel
