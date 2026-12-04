@@ -121,6 +121,8 @@ class AggregationExecutor : public Executor {
 
   // The child executor.
   std::unique_ptr<Executor> child_;
+
+  bool done = false; // if executor has already been called and returned the aggregated row
 };
 
 }  // namespace minirel
