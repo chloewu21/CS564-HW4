@@ -12,8 +12,8 @@ SeqScanExecutor::SeqScanExecutor(ExecutorContext context,
 
 Status SeqScanExecutor::init() {
   next_row_ = 0;
-  col_page_numbers_.resize(plan_->table->schema().num_columns());
-  for (size_t i = 0; i < col_page_numbers_.size(); i++) {
+  col_page_numbers_.resize(plan_->table->schema().num_columns()); // resize based on number of columns
+  for (size_t i = 0; i < col_page_numbers_.size(); i++) { // get first page number for each column
     Status status = plan_->table->file()->get_first_page(i, col_page_numbers_[i]);
     if (status != Status::Ok) {
       return status;
