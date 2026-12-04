@@ -117,6 +117,9 @@ class ProjectionExecutor : public Executor {
 
   // The child executor.
   std::unique_ptr<Executor> child_;
+
+  Batch curr_child_batch; // input rows from latest child.next() call
+  std::size_t next_row = 0; // index of next row to use from curr_child_batch
 };
 
 }  // namespace minirel
