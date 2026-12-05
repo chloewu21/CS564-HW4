@@ -191,6 +191,11 @@ class HashJoinExecutor : public Executor {
   // The left and right child executors.
   std::unique_ptr<Executor> left_;
   std::unique_ptr<Executor> right_;
+
+  std::unordered_map<Row, std::vector<Row>, RowHash> hash_table_; // join key maps to list of right child rows
+  Batch left_batch_; // current left child batch
+  std::size_t left_index_; // row index into current left batch
+  std::size_t right_index_; // next match from right child to emit for current left row
 };
 
 }  // namespace minirel
