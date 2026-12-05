@@ -194,6 +194,7 @@ class HashJoinExecutor : public Executor {
 
   std::unordered_map<Row, std::vector<Row>, RowHash> hash_table_; // join key maps to list of right child rows
   Batch left_batch_; // current left child batch
+  std::vector<ColumnVector> left_join_columns_; // join keys for current left batch
   std::size_t left_index_; // row index into current left batch
   std::size_t right_index_; // next match from right child to emit for current left row
 };
